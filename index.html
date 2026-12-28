@@ -225,8 +225,8 @@ fetch('dashboard.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
  let names={}, calls={};
  fetch('dashboard.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{names=D.names||{};(D.rows||[]).forEach(r=>calls[r.ticker]=r.action);live();});
  function live(){
-  fetch(WORKER+'/s/quotes?t='+T.join(','),{cache:'no-store'}).then(r=>r.json()).then(j=>{
-   const rows=(j.rows||[]).filter(r=>r.ok!==false);
+  Promise.all([T.slice(0,10),T.slice(10)].map(g=>fetch(WORKER+'/s/quotes?t='+g.join(','),{cache:'no-store'}).then(r=>r.json()))).then(js=>{
+   const j=js[0]||{}; const rows=js.flatMap(x=>x.rows||[]).filter(r=>r.ok!==false);
    const order={BUY:0,HOLD:1,SELL:2};
    rows.sort((a,b)=>((order[calls[a.sym]]??3)-(order[calls[b.sym]]??3)));
    let h='<tr><th class=l>Company</th><th>Call</th><th>Live price</th><th>Today</th><th>1 month</th><th>This year</th></tr>';
