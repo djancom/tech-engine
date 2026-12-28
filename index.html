@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech Engine</title>
+<script src="chart.umd.min.js"></script>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0f1419;color:#e6e6e6}
+header{padding:12px 16px;background:#17202a;position:sticky;top:0;z-index:2}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 8px}
+.muted{color:#9aa5b1;font-size:13px}
+main{padding:8px 12px;max-width:1200px;margin:auto}
+.card{background:#17202a;border-radius:10px;padding:10px;margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid #2a3642;text-align:right;white-space:nowrap}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+.BUY{color:#3ddc84;font-weight:700}.SELL{color:#ff5c5c;font-weight:700}.HOLD{color:#f1c40f;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+canvas{max-height:340px}
+select{background:#0f1419;color:#e6e6e6;border:1px solid #2a3642;padding:4px;border-radius:6px}
+td.rsn{white-space:normal;text-align:left;min-width:220px;color:#c5ced6}
+.strip{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.strip{grid-template-columns:1fr 1fr}}
+.box{border-radius:10px;padding:10px 12px}
+.box.b{background:#12301f;border:1px solid #2e7d4f}.box.s{background:#331a1a;border:1px solid #8c3a3a}
+.chip{display:inline-block;margin:3px 6px 3px 0;padding:3px 9px;border-radius:12px;background:#0f1419;font-size:13px}
+tr.main{cursor:pointer}tr.main:hover{background:#1d2833}
+tr.det td{white-space:normal;text-align:left;color:#c5ced6;background:#121a22;font-size:13px}
+.chg{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#3b2f5c;color:#d7c8ff;font-size:11px}
+.tk{color:#9aa5b1;font-size:12px}
+</style></head><body>
+<header><h1>Tech Engine: buy and sell ideas for 20 large tech stocks</h1><div class="muted" id="meta">Loading…</div></header>
+<main>
+<div class="strip" id="strip"></div>
+<div class="card"><b>Confidence: <span id="conf"></span></b><div class="muted" id="rule"></div><div class="muted" id="shortnote"></div><div class="muted">Signals only, not investment advice. TickerSymbolYOU (TSY) quality ratings are current and untested.</div></div>
+
+<h2>Recommendations <span class="muted">(click a row for details)</span></h2>
+<div class="card"><table id="rec"></table>
+<div class="muted">Buy calls: entry zone, stop below, target above. Sell calls: levels are for a short sale (entry, stop above, target below), but shorting lost money in the backtest, so treat sells mainly as "sell if you hold it".</div></div>
+
+
+<h2>Live prices <span class=muted>(refreshed in your browser when the page is open)</span></h2>
+<div class="card"><div class="muted" id="liveinfo">Loading live prices…</div><table id="live"></table>
+<div class="muted">Live prices are for information. The buy, hold and sell calls change only at the weekly check.</div></div>
+
+
+<h2>Same tests as the Nvidia ETPs, tried on the 20 tech stocks <span class=muted>(watch only)</span></h2>
+<div class="card" id="methods"><div class=muted>Loading…</div></div>
+
+<h2>Today's watch list <span class=muted>(information only, does not change the calls above)</span></h2>
+<div class="card"><div class="muted" id="watchnote"></div><table id="watch"></table>
+<div class="muted">News tone counts positive and negative words in the latest headlines that mention the company. There is no history of old headlines, so the news tone has not been tested and is not used for any call.</div></div>
+
+
+<div class="grid">
+<div><h2>Price chart <select id="pick"></select></h2><div class="card"><canvas id="price"></canvas></div></div>
+<div><h2>Chart score ranking <span class="muted">(price trend only)</span></h2><div class="card"><canvas id="scores"></canvas></div></div>
+</div>
+
+<h2>Price changes (%)</h2>
+<div class="card"><table id="heat"></table><div class="muted">1 year = change since the first trading day of the past year, the same as the one-year chart.</div></div>
+
+<div class="grid">
+<div><h2>6-month rise vs distance below 52-week high</h2><div class="card"><canvas id="scatter"></canvas></div></div>
+<div><h2>Backtest growth of £1 (0.1% costs, log scale)</h2><div class="card"><canvas id="equity"></canvas></div></div>
+</div>
+
+<h2>Buy side vs sell side</h2>
+<div class="card"><div class="grid"><div><b class="BUY">Top 5 by rise over the past year, leaving out the latest month</b><table id="longs"></table></div><div><b class="SELL">Bottom 5 (sell if held; short levels shown)</b><table id="shorts"></table></div></div>
+<div class="muted">Chart: how today's top 5 and bottom 5 moved over the last 6 months, starting at 100 (illustration only, uses today's picks).</div><canvas id="rel"></canvas></div>
+
+<h2>Backtest summary</h2>
+<div class="card"><div id="bttext"></div><table id="bt"></table></div>
+
+<h2>How closely the stocks move together (daily moves, last 6 months)</h2>
+<div class="card"><table id="corr"></table></div>
+
+<h2>TSY rebound leaders: 3-month rise after S&amp;P 500 crash lows</h2>
+<div class="card"><table id="reb"></table><div class="muted">Lows found from S&amp;P 500 fund (SPY) prices (falls of 15% or more). Price only.</div></div>
+
+<h2>TSY AI scorecard (Q4 2026 snapshot)</h2>
+<div class="card"><table id="ai"></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=v=>v===null||v===undefined?'':v;
+const esc=s=>String(s===null||s===undefined?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function heatColor(v,scale){if(v===null||v===undefined)return '';const x=Math.max(-1,Math.min(1,v/scale));
+ return x>=0?'rgba(61,220,132,'+(0.15+0.7*x)+')':'rgba(255,92,92,'+(0.15-0.7*x)+')';}
+function table(el,head,rows){el.innerHTML='<tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.join('');}
+const ACT={BUY:'#3ddc84',HOLD:'#f1c40f',SELL:'#ff5c5c'};
+const CALL={BUY:'BUY',HOLD:'HOLD',SELL:'SELL'};
+const nm=(D,t)=>(D.names&&D.names[t])||t;
+const stock=(D,t)=>'<b>'+esc(nm(D,t))+'</b> <span class=tk>'+t+'</span>';
+
+fetch('dashboard.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{
+ const m=D.meta;
+ $('meta').textContent='Updated '+m.updated_uk+' · prices to '+m.data_date+' close · weekly check at the '+m.signal_date+' close'+(Object.keys(m.errors||{}).length?' · data problems: '+Object.keys(m.errors).join(', '):'');
+ $('conf').textContent=m.confidence; $('rule').textContent='Rule: '+m.rule+' '+m.note; $('shortnote').textContent=m.short_note||'';
+
+ const buys=D.rows.filter(r=>r.action==='BUY'), sells=D.rows.filter(r=>r.action==='SELL');
+ const changed=D.rows.filter(r=>r.tsy_change);
+ const chip=r=>'<span class=chip>'+esc(r.name)+' <span class=tk>'+r.ticker+'</span> · '+r.close+(r.tsy_change?' <span class=chg>TSY</span>':'')+'</span>';
+ $('strip').innerHTML='<div class="box b"><b class=BUY>Buys ('+buys.length+')</b><br>'+(buys.map(chip).join('')||'<span class=muted>none</span>')+'</div>'+
+  '<div class="box s"><b class=SELL>Sells ('+sells.length+')</b> <span class=muted>mainly: sell if held</span><br>'+(sells.map(chip).join('')||'<span class=muted>none</span>')+'</div>'+
+  '<div class=card style="grid-column:1/-1;margin:0"><b>Calls changed by TSY quality:</b> '+(changed.length?changed.map(r=>esc(r.name)+' ('+esc(r.tsy_change)+')').join('; '):'none this week')+'</div>';
+
+ const tsyTxt=r=>r.tsy_rating===null||r.tsy_rating===undefined?'<span class=muted>no TSY data</span>':r.tsy_rating+'/5';
+ let html='<tr><th class=l>Company</th><th>Call</th><th>Rank</th><th>Price</th><th>Entry zone</th><th>Stop</th><th>Target</th><th>TSY quality</th><th class=l>Why</th></tr>';
+ D.rows.forEach((r,k)=>{
+  if(r.action==='NO DATA'){html+='<tr><td class=l>'+stock(D,r.ticker)+'</td><td>NO DATA</td><td colspan=7 class=l>'+esc(r.reasons)+'</td></tr>';return;}
+  const sell=r.action==='SELL';
+  html+='<tr class=main data-k='+k+'><td class=l>'+stock(D,r.ticker)+'</td><td class="'+r.action+'">'+CALL[r.action]+(r.tsy_change?'<span class=chg>TSY changed</span>':'')+'</td><td>'+fmt(r.rank)+'</td><td>'+r.close+'</td>'+
+   '<td>'+r.entry_low+'–'+r.entry_high+(sell?' <span class=tk>short</span>':'')+'</td><td>'+r.stop+(sell?' <span class=tk>above</span>':'')+'</td><td>'+r.target+(sell?' <span class=tk>below</span>':'')+'</td><td>'+tsyTxt(r)+'</td><td class=rsn>'+esc(r.short_reason)+' ▸</td></tr>';
+  html+='<tr class=det id=det'+k+' style="display:none"><td colspan=9>'+(r.details||[]).map(esc).join('<br>')+'</td></tr>';
+ });
+ $('rec').innerHTML=html;
+ $('rec').querySelectorAll('tr.main').forEach(tr=>tr.onclick=()=>{const d=$('det'+tr.dataset.k);d.style.display=d.style.display==='none'?'':'none';});
+
+ const names=Object.keys(D.charts); $('pick').innerHTML=names.map(t=>'<option value="'+t+'">'+esc(nm(D,t))+' ('+t+')</option>').join('');
+ const byT={}; D.rows.forEach(r=>byT[r.ticker]=r);
+ let pc;
+ function drawPrice(t){const c=D.charts[t],r=byT[t]||{};
+  const line=(v,col,lab)=>({label:lab,data:c.dates.map(()=>v),borderColor:col,borderDash:[6,4],pointRadius:0,borderWidth:1.5});
+  const ds=[{label:nm(D,t),data:c.close,borderColor:'#5dade2',pointRadius:0,borderWidth:2},
+   {label:'50-day average',data:c.sma50,borderColor:'#f1c40f',pointRadius:0,borderWidth:1},
+   {label:'200-day average',data:c.sma200,borderColor:'#bb8fce',pointRadius:0,borderWidth:1}];
+  if(r.close){const s=r.action==='SELL';ds.push(line(r.entry_high,'#3ddc84',s?'short entry top':'entry top'),line(r.stop,'#ff5c5c',s?'short stop (above)':'stop'),line(r.target,'#48c9b0',s?'short target (below)':'target'));}
+  if(pc)pc.destroy();
+  pc=new Chart($('price'),{type:'line',data:{labels:c.dates,datasets:ds},options:{animation:false,plugins:{legend:{labels:{color:'#ccc',boxWidth:12}}},scales:{x:{ticks:{color:'#999',maxTicksLimit:6}},y:{ticks:{color:'#999'}}}}});}
+ $('pick').onchange=e=>drawPrice(e.target.value);
+ drawPrice(D.rows[0].ticker); $('pick').value=D.rows[0].ticker;
+
+ const sr=[...D.rows].filter(r=>r.score!==null&&r.score!==undefined).sort((a,b)=>b.score-a.score);
+ new Chart($('scores'),{type:'bar',data:{labels:sr.map(r=>r.name),datasets:[{label:'Score',data:sr.map(r=>r.score),backgroundColor:sr.map(r=>ACT[r.action]||'#888')}]},
+  options:{indexAxis:'y',animation:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:100,ticks:{color:'#999'}},y:{ticks:{color:'#ccc'}}}}});
+
+ table($('heat'),['Company','1 week','1 month','3 months','1 year'],D.heatmap.map(h=>'<tr><td class=l>'+stock(D,h.ticker)+'</td>'+['w1','m1','m3','y1'].map(k=>'<td style="background:'+heatColor(h[k],k==='y1'?60:k==='m3'?30:15)+'">'+fmt(h[k])+'</td>').join('')+'</tr>'));
+
+ new Chart($('scatter'),{type:'scatter',data:{datasets:[{data:D.scatter.map(s=>({x:s.off_high,y:s.m6,t:s.ticker})),backgroundColor:'#5dade2',pointRadius:5}]},
+  options:{animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>nm(D,c.raw.t)+': 6 months '+c.raw.y+'%, from high '+c.raw.x+'%'}}},
+  scales:{x:{title:{display:true,text:'% from 52-week high',color:'#999'},ticks:{color:'#999'}},y:{title:{display:true,text:'6-month change %',color:'#999'},ticks:{color:'#999'}}}},
+  plugins:[{id:'lab',afterDatasetsDraw(ch){const ctx=ch.ctx;ctx.fillStyle='#ddd';ctx.font='10px sans-serif';ch.getDatasetMeta(0).data.forEach((p,i)=>ctx.fillText(D.scatter[i].ticker,p.x+5,p.y-4));}}]});
+
+ if(D.equity){const cols={MOM_weekly:'#3ddc84',MOM200_weekly:'#7bed9f',MOM_monthly:'#2ed573',MOMREB_weekly:'#1e90ff',REBLEAD:'#ff9f43',EQ20:'#ffffff',SPY:'#999'};
+  const lab={MOM_weekly:'Momentum, weekly (chosen)',MOM200_weekly:'Momentum + 200-day filter',MOM_monthly:'Momentum, monthly',MOMREB_weekly:'Momentum + rebound leaders',REBLEAD:'Rebound leaders after market falls',EQ20:'All 20 equally',SPY:'S&P 500 (SPY)'};
+  new Chart($('equity'),{type:'line',data:{labels:D.equity.dates,datasets:Object.keys(D.equity.series).filter(k=>cols[k]).map(k=>({label:lab[k],data:D.equity.series[k],borderColor:cols[k],pointRadius:0,borderWidth:k==='MOM_weekly'||k==='EQ20'?2.5:1.2}))},
+   options:{animation:false,plugins:{legend:{labels:{color:'#ccc',boxWidth:12}}},scales:{x:{ticks:{color:'#999',maxTicksLimit:8}},y:{type:'logarithmic',ticks:{color:'#999'}}}}});}
+
+ const sideRow=r=>'<tr><td class=l>'+stock(D,r.ticker)+'</td><td class="'+r.action+'">'+r.action+'</td><td>'+r.close+'</td><td>'+fmt(r.momentum)+'</td><td>'+fmt(r.m3)+'</td><td>'+fmt(r.off_high)+'</td><td>'+r.entry_low+'–'+r.entry_high+'</td><td>'+r.stop+'</td><td>'+r.target+'</td></tr>';
+ const sideHead=['Company','Call','Price','Past year, excl. latest month %','3 months %','From high %','Entry zone','Stop','Target'];
+ table($('longs'),sideHead,D.long_short.longs.map(sideRow)); table($('shorts'),sideHead,D.long_short.shorts.map(sideRow));
+ const R=D.long_short.relative;
+ new Chart($('rel'),{type:'line',data:{labels:R.dates,datasets:[{label:'Top 5',data:R.longs,borderColor:'#3ddc84',pointRadius:0},{label:'Bottom 5',data:R.shorts,borderColor:'#ff5c5c',pointRadius:0}]},
+  options:{animation:false,plugins:{legend:{labels:{color:'#ccc'}}},scales:{x:{ticks:{color:'#999',maxTicksLimit:6}},y:{ticks:{color:'#999'}}}}});
+
+ const bt=D.backtest||{}; $('bttext').innerHTML=(bt.text||[]).map(x=>'<div>'+esc(x)+'</div>').join('')+(bt.split?'<div class=muted>'+esc(bt.split)+'</div>':'');
+ if(bt.rows){table($('bt'),['Rule','Cost %','Period','Total %','Yearly %','Worst fall %','Sharpe (return vs swings)'],bt.rows.map(x=>'<tr><td class=l>'+esc(x.label||x.rule)+'</td><td>'+x.cost_side_pct+'</td><td>'+(x.period==='train'?'earlier (train)':'later (test)')+'</td><td>'+x.total+'</td><td>'+x.cagr+'</td><td>'+x.max_dd+'</td><td>'+x.sharpe+'</td></tr>'));}
+
+ const C=D.correlation;
+ table($('corr'),[''].concat(C.names),C.matrix.map((row,i)=>'<tr><td class=l><b>'+C.names[i]+'</b></td>'+row.map(v=>'<td style="background:'+(v===null?'':'rgba(93,173,226,'+(Math.max(0,v)*0.8)+')')+'">'+(v===null?'':v.toFixed(2))+'</td>').join('')+'</tr>'));
+
+ const RB=D.tsy.rebounds;
+ table($('reb'),['Company'].concat(RB.lows.map(d=>'Low '+d)).concat(['Average %','Beat S&P 500']),RB.rows.map(r=>'<tr><td class=l>'+stock(D,r.ticker)+'</td>'+r.gains.map(g=>'<td style="background:'+heatColor(g,60)+'">'+fmt(g)+'</td>').join('')+'<td>'+fmt(r.avg)+'</td><td>'+r.beat_spy+' of '+RB.lows.length+'</td></tr>'));
+
+ const ai=(D.tsy.ai.rows||[]).filter(r=>names.includes(r.ticker));
+ table($('ai'),['Company','Score /5','Own growth','Forward P/E','China','Challengers','Backlog'],ai.map(r=>'<tr><td class=l>'+stock(D,r.ticker)+'</td><td>'+r.score+'</td>'+['growth','pe','china','challengers','backlog'].map(k=>'<td class=l>'+esc(r.tests[k].mark)+': '+esc(r.tests[k].text)+'</td>').join('')+'</tr>'));
+
+ // ---- Nvidia-style tests and watch list
+ (function(){
+  const M=D.methods, el=$('methods');
+  if(!M){el.innerHTML='<div class=muted>Test results not available.</div>';return;}
+  const pc=v=>v===null||v===undefined?'':(v>0?'+':'')+v+'%';
+  const B=M.benchmarks;
+  let h='<div style="padding:8px 10px;border-radius:8px;background:#3a2f12;border:1px solid #8a6d1f;margin-bottom:8px"><b>Watch only.</b> '+esc(M.verdict)+'</div>';
+  h+='<div class=muted>Earlier period = Dec 2017 to Dec 2022 (used to choose rules). Later test period = Jan 2023 to Dec 2026 (unseen when choosing). Results after 0.1% trading costs each way unless stated. Holding all 20 equally: earlier '+pc(B.train.all20.total)+', later '+pc(B.test.all20.total)+'. S&amp;P 500: earlier '+pc(B.train.spy.total)+', later '+pc(B.test.spy.total)+'.</div>';
+  const d=M.dip, c=d.chosen, c5=d.chosen_cost05;
+  h+='<h3 style="margin:14px 0 6px">1. Buying after falls</h3>';
+  h+='<div>Best rule on the earlier period: buy after '+c.down_days+' falling days in a row'+(c.min_fall_pct?' (fall of '+c.min_fall_pct+'% or more)':' (any size of fall)')+', sell '+c.hold_days+' trading days later.</div>';
+  h+='<table><tr><th class=l>Rule</th><th>Earlier period</th><th>Later test period</th><th>Later: trades</th><th>Later: worst fall</th></tr>'+
+   '<tr><td class=l>Best after-fall rule, 0.1% costs</td><td>'+pc(c.train.total)+'</td><td>'+pc(c.test.total)+'</td><td>'+c.test.trades+'</td><td>'+c.test.max_dd+'%</td></tr>'+
+   '<tr><td class=l>Same rule, 0.5% costs</td><td>'+pc(c5.train.total)+'</td><td>'+pc(c5.test.total)+'</td><td>'+c5.test.trades+'</td><td>'+c5.test.max_dd+'%</td></tr>'+
+   '<tr><td class=l>Holding all 20 equally</td><td>'+pc(B.train.all20.total)+'</td><td>'+pc(B.test.all20.total)+'</td><td></td><td>'+B.test.all20.max_dd+'%</td></tr>'+
+   '<tr><td class=l>S&amp;P 500</td><td>'+pc(B.train.spy.total)+'</td><td>'+pc(B.test.spy.total)+'</td><td></td><td>'+B.test.spy.max_dd+'%</td></tr></table>';
+  h+='<div class=muted>'+d.variants+' versions were tried (1, 2 or 3 falling days; any fall, 3% or more, 5% or more; held 1, 2, 3, 5 or 10 days). '+d.beat_hold_test+' of them beat holding all 20 in the later test period. Money sits in cash when a stock has no open trade, which is the main reason these rules lag.</div>';
+  h+='<details><summary class=muted>All versions: total gain, earlier / later period (0.1% costs)</summary><table><tr><th class=l>Falling days</th><th>Size of fall</th>'+[1,2,3,5,10].map(x=>'<th>Held '+x+' day'+(x>1?'s':'')+'</th>').join('')+'</tr>'+
+   d.table.map(r=>'<tr><td class=l>'+r.down_days+'</td><td>'+(r.min_fall_pct?r.min_fall_pct+'% or more':'any')+'</td>'+[1,2,3,5,10].map(x=>'<td>'+pc(r['h'+x+'_train'])+' / '+pc(r['h'+x+'_test'])+'</td>').join('')+'</tr>').join('')+'</table>';
+  h+='<table><tr><th class=l>Group, best after-fall rule</th><th>Earlier: rule</th><th>Earlier: holding the group</th><th>Later: rule</th><th>Later: holding the group</th></tr>'+
+   Object.keys(d.groups).map(g=>{const x=d.groups[g];return '<tr><td class=l>'+esc(g)+'</td><td>'+pc(x.train.dip_total)+'</td><td>'+pc(x.train.hold_total)+'</td><td>'+pc(x.test.dip_total)+'</td><td>'+pc(x.test.hold_total)+'</td></tr>';}).join('')+'</table></details>';
+  const T=M.tod;
+  h+='<h3 style="margin:14px 0 6px">2. Time of day (US trading hours)</h3>';
+  h+='<div>Hourly prices from '+T.days[0]+' to '+T.days[1]+'. Earlier year: '+T.split.train[0]+' to '+T.split.train[1]+'. Later year: '+T.split.test[0]+' to '+T.split.test[1]+'. UK times are for the winter clock.</div>';
+  const pt={}; T.profile_train.forEach(r=>pt[r.from_us+r.to_us]=r); const p15={}; T.profile_15m.forEach(r=>p15[r.from_us+r.to_us]=r);
+  h+='<table><tr><th class=l>US time</th><th>UK time</th><th>Earlier year: average move</th><th>Earlier: swing</th><th>Later year: average move</th><th>Later: swing</th><th>Last '+T.m15_days[2]+' days (15-min): average</th></tr>'+
+   T.profile_test.map(r=>{const k=r.from_us+r.to_us,a=pt[k]||{},b=p15[k]||{};return '<tr><td class=l>'+r.from_us+'–'+r.to_us+'</td><td>'+r.from_uk+'–'+r.to_uk+'</td><td>'+(a.avg_pct>0?'+':'')+a.avg_pct+'%</td><td>'+a.swing_pct+'%</td><td>'+(r.avg_pct>0?'+':'')+r.avg_pct+'%</td><td>'+r.swing_pct+'%</td><td>'+(b.avg_pct>0?'+':'')+b.avg_pct+'%</td></tr>';}).join('')+'</table>';
+  const et={}; T.entry_train.forEach(r=>et[r.entry_us]=r);
+  const dt_={}; T.dip_train.forEach(r=>dt_[r.entry_us]=r); const dte={}; T.dip_test.forEach(r=>dte[r.entry_us]=r);
+  h+='<div style="margin-top:6px">Buying all 20 at a set time and selling at the same time the next day, and buying the next day after a falling day:</div>';
+  h+='<table><tr><th class=l>Buy at (US)</th><th>UK</th><th>Earlier year, before costs</th><th>Later year, before costs</th><th>Earlier year, 0.1% costs</th><th>Later year, 0.1% costs</th><th>After a falling day: earlier, average trade</th><th>After a falling day: later, average trade</th></tr>'+
+   T.entry_test.map(r=>{const a=et[r.entry_us];return '<tr><td class=l>'+r.entry_us+'</td><td>'+r.entry_uk+'</td><td>'+pc(a.gross_total)+'</td><td>'+pc(r.gross_total)+'</td><td>'+pc(a.net_total)+'</td><td>'+pc(r.net_total)+'</td><td>'+dt_[r.entry_us].avg_net_pct+'%</td><td>'+dte[r.entry_us].avg_net_pct+'%</td></tr>';}).join('')+'</table>';
+  h+='<div class=muted>Holding all 20 over the same years: earlier '+pc(T.bh_train.all20.total)+', later '+pc(T.bh_test.all20.total)+'. The best entry time on the earlier year ('+T.best_train_entry+' US, '+T.best_train_entry_uk+' UK) beat the worst by only '+T.spread_train+' points, and the order changed in the later year. Buying and selling every day loses money once costs are paid. After a falling day, buying at the next open did worst in every period; waiting until the close was best, but still about break-even.</div>';
+  const N=M.news;
+  const kn={jump5:'Stock jumped 5% or more in a day',gap3:'Stock opened 3% or more higher',peerlag:'Group jumped but the stock did not follow'};
+  const rn=k=>k.startsWith('early')?'Sell next day':k.startsWith('fixed5')?'Hold 5 days':k.startsWith('fixed10')?'Hold 10 days':'Hold to target (max 10 days)';
+  h+='<h3 style="margin:14px 0 6px">3. Positive news, and holding for an expected gain</h3>';
+  h+='<div class=muted>There is no history of old headlines, so a big jump in the price stands in for good news. The target is the average best gain within 10 trading days after earlier jumps, worked out on the earlier period only.</div>';
+  h+='<table><tr><th class=l>Event</th><th>Target</th><th class=l>Exit</th><th>Earlier, 0.1% costs</th><th>Later, 0.1% costs</th><th>Later, trades</th><th>Later, worst fall</th><th>Later, 0.5% costs</th></tr>';
+  ['jump5','gap3','peerlag'].forEach(k=>{const K=N.kinds[k];
+   ['early_cost0.1','fixed5_cost0.1','fixed10_cost0.1','target10_cost0.1'].forEach((r,j)=>{const v=K.runs[r], v5=K.runs[r.replace('0.1','0.5')];
+    const chosen=(k===N.chosen_kind&&r===N.chosen_run);
+    h+='<tr'+(chosen?' style="background:#1d2833"':'')+'><td class=l>'+(j?'':esc(kn[k]))+'</td><td>'+(j?'':K.target_pct+'%')+'</td><td class=l>'+rn(r)+(chosen?' (best earlier)':'')+'</td><td>'+pc(v.train.total)+'</td><td>'+pc(v.test.total)+'</td><td>'+v.test.trades+'</td><td>'+v.test.max_dd+'%</td><td>'+pc(v5.test.total)+'</td></tr>';});});
+  h+='</table><div class=muted>Holding longer, or holding to the target, did better than selling the next day. But all of these sat in cash most of the time and none came close to holding all 20 (later period '+pc(B.test.all20.total)+').</div>';
+  el.innerHTML=h;
+
+  const W=D.watch;
+  if(W&&W.rows){
+   $('watchnote').textContent='Based on the close of '+W.date+(W.partial_today?' (today\'s session is still open, so it is not counted yet)':'')+'. Group moves that day: '+Object.keys(W.groups||{}).map(g=>g+' '+pc(W.groups[g])).join(', ')+'.';
+   table($('watch'),['Company','Day move','Notes','News tone','Example headline'],W.rows.map(r=>'<tr><td class=l>'+stock(D,r.ticker)+'</td><td style="background:'+heatColor(r.day_pct,5)+'">'+pc(r.day_pct)+'</td><td class=rsn>'+((r.notes||[]).map(esc).join('; ')||'<span class=muted>—</span>')+'</td><td class=l>'+esc(r.news_label||'')+(r.news_count?' <span class=tk>('+r.news_count+')</span>':'')+'</td><td class=rsn>'+esc((r.news_examples||[])[0]||'')+'</td></tr>'));
+  }
+ })();
+}).catch(e=>{$('meta').textContent='Could not load dashboard.json: '+e;});
+</script><script>
+(function(){
+ const WORKER='https://atalaya-data.djancom.workers.dev';
+ const T="TSM AAPL GOOGL MSFT NVDA AMZN AVGO META TSLA MU AMD CSCO ASML PLTR PANW ORCL INTC ANET IBM TXN".split(' ');
+ let names={}, calls={};
+ fetch('dashboard.json',{cache:'no-store'}).then(r=>r.json()).then(D=>{names=D.names||{};(D.rows||[]).forEach(r=>calls[r.ticker]=r.action);live();});
+ function live(){
+  fetch(WORKER+'/s/quotes?t='+T.join(','),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+   const rows=(j.rows||[]).filter(r=>r.ok!==false);
+   const order={BUY:0,HOLD:1,SELL:2};
+   rows.sort((a,b)=>((order[calls[a.sym]]??3)-(order[calls[b.sym]]??3)));
+   let h='<tr><th class=l>Company</th><th>Call</th><th>Live price</th><th>Today</th><th>1 month</th><th>This year</th></tr>';
+   rows.forEach(r=>{const c=calls[r.sym]||'';const col=v=>v===null||v===undefined?'':(v>0?'+':'')+v+'%';
+    h+='<tr><td class=l><b>'+(names[r.sym]||r.sym)+'</b> <span class=tk>'+r.sym+'</span></td><td class="'+c+'">'+c+'</td><td>'+(r.price??'')+'</td>'+
+     '<td style="color:'+(r.chg_pct>0?'#3ddc84':r.chg_pct<0?'#ff5c5c':'#e6e6e6')+'">'+col(r.chg_pct)+'</td><td>'+col(r.m1)+'</td><td>'+col(r.ytd)+'</td></tr>';});
+   document.getElementById('live').innerHTML=h;
+   const t=j.asof?new Date(j.asof).toLocaleString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}):'';
+   document.getElementById('liveinfo').textContent='Prices from the data service, as of '+t+' UK. Refreshes every 5 minutes while this page is open.';
+  }).catch(e=>{document.getElementById('liveinfo').textContent='Live prices unavailable right now ('+e+').';});
+ }
+ setInterval(live,5*60*1000);
+})();
+</script></body></html>

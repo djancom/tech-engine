@@ -1,0 +1,4 @@
+{
+ "chosen": "MOM_weekly",
+ "criterion": "highest train Sharpe at 0.1% costs, train period only"
+}
