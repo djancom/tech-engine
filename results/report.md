@@ -1,6 +1,6 @@
 # Tech engine recommendations
 
-Updated 2026-12-30 15:18 GMT (UK). Prices to 2026-12-30 close. Rule checked at the week close of 2026-12-24. Confidence: **MEDIUM**.
+Updated 2026-12-31 02:45 GMT (UK). Prices to 2026-12-30 close. Rule checked at the week close of 2026-12-24. Confidence: **MEDIUM**.
 
 Rule: Checked once a week: buy the 5 stocks with the biggest rise over the past year, leaving out the latest month; the bottom 5 are sells. Same rule as the backtest. TSY quality can move a borderline call one step (untested).
 
@@ -9,23 +9,23 @@ Signals only, not investment advice.
 
 | Stock | Call | Rank | Close | Entry zone | Stop | Target | Why |
 |---|---|---|---|---|---|---|---|
-| Micron (MU) | BUY | 1 | 708.38 | 683.91-720.61 | 561.58 | 1001.99 | Top 5 for rise over the past year, leaving out the latest month |
-| AMD (AMD) | BUY | 2 | 481.8 | 468.22-488.59 | 441.06 | 563.29 | Top 5 for rise over the past year, leaving out the latest month |
-| Palo Alto Networks (PANW) | BUY | 3 | 533.95 | 523.7-539.07 | 472.48 | 656.89 | Top 5 for rise over the past year, leaving out the latest month |
-| Intel (INTC) | BUY | 4 | 57.44 | 56.0-58.16 | 48.81 | 74.71 | Top 5 for rise over the past year, leaving out the latest month |
-| Texas Instruments (TXN) | BUY | 5 | 290.78 | 285.37-293.48 | 274.56 | 323.21 | Top 5 for rise over the past year, leaving out the latest month |
-| Apple (AAPL) | HOLD | 6 | 342.3 | 339.36-343.76 | 324.7 | 377.48 | Middle of the pack (rank 6 of 20) |
-| Arista Networks (ANET) | HOLD | 7 | 236.74 | 232.07-239.07 | 208.74 | 292.74 | Middle of the pack (rank 7 of 20) |
-| ASML (ASML) | HOLD | 8 | 1376.24 | 1350.61-1389.05 | 1222.48 | 1683.76 | Middle of the pack (rank 8 of 20) |
-| Cisco (CSCO) | HOLD | 9 | 139.23 | 137.04-140.32 | 126.1 | 165.5 | Middle of the pack (rank 9 of 20) |
-| Taiwan Semiconductor (TSMC) (TSM) | HOLD | 10 | 345.36 | 339.49-348.3 | 310.14 | 415.81 | Middle of the pack (rank 10 of 20) |
-| Amazon (AMZN) | HOLD | 11 | 274.55 | 271.83-275.91 | 258.81 | 306.04 | Middle of the pack (rank 11 of 20) |
-| Microsoft (MSFT) | HOLD | 12 | 465.67 | 460.21-468.41 | 432.91 | 531.2 | Middle of the pack (rank 12 of 20) |
-| Alphabet (Google) (GOOGL) | HOLD | 13 | 283.7 | 279.84-285.62 | 260.57 | 329.95 | Middle of the pack (rank 13 of 20) |
-| Meta (Facebook) (META) | HOLD | 14 | 713.91 | 703.3-719.22 | 650.23 | 841.27 | Middle of the pack (rank 14 of 20) |
-| Broadcom (AVGO) | HOLD | 15 | 399.4 | 391.23-403.48 | 350.38 | 497.43 | Middle of the pack (rank 15 of 20) |
-| Palantir (PLTR) | SELL | 16 | 213.99 | 212.19-217.6 | 235.63 | 170.7 | Bottom 5 for rise over the past year, leaving out the latest month |
-| Nvidia (NVDA) | SELL | 17 | 138.11 | 136.52-141.28 | 157.14 | 100.05 | Bottom 5 for rise over the past year, leaving out the latest month |
-| Tesla (TSLA) | SELL | 18 | 388.01 | 384.76-394.5 | 426.98 | 310.07 | Bottom 5 for rise over the past year, leaving out the latest month |
-| IBM (IBM) | SELL | 19 | 287.3 | 285.43-291.05 | 309.8 | 242.31 | Bottom 5 for rise over the past year, leaving out the latest month |
-| Oracle (ORCL) | SELL | 20 | 115.5 | 114.12-118.25 | 123.76 | 98.98 | Bottom 5 for rise over the past year, leaving out the latest month |
+| Micron (MU) | BUY | 1 | 698.22 | 673.28-710.69 | 548.58 | 997.5 | Top 5 for rise over the past year, leaving out the latest month |
+| AMD (AMD) | BUY | 2 | 473.05 | 459.19-479.98 | 389.87 | 639.41 | Top 5 for rise over the past year, leaving out the latest month |
+| Palo Alto Networks (PANW) | BUY | 3 | 522.92 | 512.67-528.04 | 461.45 | 645.86 | Top 5 for rise over the past year, leaving out the latest month |
+| Intel (INTC) | BUY | 4 | 56.57 | 55.09-57.31 | 47.72 | 74.27 | Top 5 for rise over the past year, leaving out the latest month |
+| Texas Instruments (TXN) | BUY | 5 | 287.08 | 281.44-289.9 | 253.26 | 354.73 | Top 5 for rise over the past year, leaving out the latest month |
+| Apple (AAPL) | HOLD | 6 | 339.98 | 336.95-341.5 | 321.77 | 376.4 | Middle of the pack (rank 6 of 20) |
+| Arista Networks (ANET) | HOLD | 7 | 233.24 | 228.52-235.6 | 204.93 | 289.86 | Middle of the pack (rank 7 of 20) |
+| ASML (ASML) | HOLD | 8 | 1367.67 | 1341.61-1380.7 | 1211.34 | 1680.33 | Middle of the pack (rank 8 of 20) |
+| Cisco (CSCO) | HOLD | 9 | 137.38 | 135.17-138.49 | 124.09 | 163.96 | Middle of the pack (rank 9 of 20) |
+| Taiwan Semiconductor (TSMC) (TSM) | HOLD | 10 | 341.38 | 335.38-344.38 | 305.37 | 413.39 | Middle of the pack (rank 10 of 20) |
+| Amazon (AMZN) | HOLD | 11 | 271.84 | 268.99-273.27 | 258.75 | 298.02 | Middle of the pack (rank 11 of 20) |
+| Microsoft (MSFT) | HOLD | 12 | 462.17 | 456.59-464.96 | 428.68 | 529.15 | Middle of the pack (rank 12 of 20) |
+| Alphabet (Google) (GOOGL) | HOLD | 13 | 282.05 | 278.09-284.03 | 258.26 | 329.63 | Middle of the pack (rank 13 of 20) |
+| Meta (Facebook) (META) | HOLD | 14 | 705.19 | 694.13-710.72 | 649.0 | 817.58 | Middle of the pack (rank 14 of 20) |
+| Broadcom (AVGO) | HOLD | 15 | 393.69 | 385.26-397.91 | 343.09 | 494.88 | Middle of the pack (rank 15 of 20) |
+| Palantir (PLTR) | SELL | 16 | 212.92 | 211.11-216.54 | 234.64 | 169.49 | Bottom 5 for rise over the past year, leaving out the latest month |
+| Nvidia (NVDA) | SELL | 17 | 136.67 | 135.06-139.9 | 156.03 | 97.95 | Bottom 5 for rise over the past year, leaving out the latest month |
+| Tesla (TSLA) | SELL | 18 | 387.54 | 384.26-394.1 | 426.92 | 308.79 | Bottom 5 for rise over the past year, leaving out the latest month |
+| IBM (IBM) | SELL | 19 | 285.59 | 283.69-289.38 | 308.34 | 240.09 | Bottom 5 for rise over the past year, leaving out the latest month |
+| Oracle (ORCL) | SELL | 20 | 113.42 | 111.99-116.28 | 121.99 | 96.27 | Bottom 5 for rise over the past year, leaving out the latest month |
