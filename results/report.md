@@ -1,6 +1,6 @@
 # Tech engine recommendations
 
-Updated 2027-01-01 02:45 GMT (UK). Prices to 2026-12-31 close. Rule checked at the week close of 2026-12-24. Confidence: **MEDIUM**.
+Updated 2027-01-01 15:54 GMT (UK). Prices to 2026-12-31 close. Rule checked at the week close of 2026-12-24. Confidence: **MEDIUM**.
 
 Rule: Checked once a week: buy the 5 stocks with the biggest rise over the past year, leaving out the latest month; the bottom 5 are sells. Same rule as the backtest. TSY quality can move a borderline call one step (untested).
 

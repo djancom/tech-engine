@@ -1,6 +1,6 @@
 {
  "meta": {
-  "updated_uk": "2027-01-01 02:45 GMT",
+  "updated_uk": "2027-01-01 15:54 GMT",
   "data_date": "2026-12-31",
   "signal_date": "2026-12-24",
   "confidence": "MEDIUM",
@@ -224,7 +224,7 @@
    "base_action": "HOLD",
    "tsy_change": "",
    "tsy_rating": null,
-   "tsy_source": "No TSY data; Worker gives only a trailing P/E (61.1), not the forward P/E TSY uses",
+   "tsy_source": "No TSY data; Worker gives only a trailing P/E (59.4), not the forward P/E TSY uses",
    "score": 88.1,
    "rank": 7,
    "close": 228.02,
@@ -242,7 +242,7 @@
     "Price is above its 200-day average (shown for information; the tested rule does not use it).",
     "4% below its 52-week high.",
     "Average 3-month rise after earlier market lows: +41%.",
-    "No TSY data; Worker gives only a trailing P/E (61.1), not the forward P/E TSY uses.",
+    "No TSY data; Worker gives only a trailing P/E (59.4), not the forward P/E TSY uses.",
     "Analysts' average price target 250 against 228 now (for information only)."
    ],
    "side": "long",
@@ -277,7 +277,7 @@
     "32% below its 52-week high.",
     "Average 3-month rise after earlier market lows: +45%.",
     "TSY quality 2.0/5 (middling), from TSY AI scorecard. Untested.",
-    "Analysts' average price target 1937 against 1354 now (for information only)."
+    "Analysts' average price target 1939 against 1354 now (for information only)."
    ],
    "side": "long",
    "entry_low": 1329.7,
@@ -531,7 +531,7 @@
    "base_action": "SELL",
    "tsy_change": "",
    "tsy_rating": null,
-   "tsy_source": "No TSY data; Worker gives only a trailing P/E (145.2), not the forward P/E TSY uses",
+   "tsy_source": "No TSY data; Worker gives only a trailing P/E (138.5), not the forward P/E TSY uses",
    "score": 78.7,
    "rank": 16,
    "close": 210.54,
@@ -549,7 +549,7 @@
     "Price is above its 200-day average (shown for information; the tested rule does not use it).",
     "3% below its 52-week high.",
     "Average 3-month rise after earlier market lows: +36%.",
-    "No TSY data; Worker gives only a trailing P/E (145.2), not the forward P/E TSY uses.",
+    "No TSY data; Worker gives only a trailing P/E (138.5), not the forward P/E TSY uses.",
     "Borderline call, but TSY quality did not change it.",
     "Analysts' average price target 225 against 211 now (for information only)."
    ],
